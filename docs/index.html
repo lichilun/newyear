@@ -1,266 +1,557 @@
-import React, { useState, useEffect } from 'react';
-import { Package, TrendingDown, AlertCircle } from 'lucide-react';
-
-export default function ChunlianInventory() {
-  const initialInventory = {
-    fourWord: [
-      { name: '大家恭喜', color: '黑', qty: 26 },
-      { name: '開工大吉', color: '黑', qty: 35 },
-      { name: '開市大吉', color: '黑', qty: 7 },
-      { name: '恭賀新禧', color: '黑', qty: 11 },
-      { name: '開市大吉', color: '金', qty: 11 },
-      { name: '開空大吉', color: '金', qty: 12 },
-      { name: '大家恭喜', color: '金', qty: 41 },
-      { name: '恭賀新禧', color: '金', qty: 17 },
-      { name: '開工大吉', color: '黑金', qty: 2 },
-      { name: '開市大吉', color: '黑金', qty: 14 },
-      { name: '大家恭喜', color: '黑金', qty: 15 },
-    ],
-    long: [
-      { name: '小金', qty: 27 },
-      { name: '小黑', qty: 25 },
-      { name: '小黑金', qty: 1 },
-      { name: '大金', qty: 10 },
-      { name: '大黑金', qty: 14 },
-      { name: '大黑', qty: 12 },
-    ],
-    size27Black: [
-      { name: '春', qty: 20 },
-      { name: '福', qty: 10 },
-      { name: '壽', qty: 25 },
-      { name: '日日見財', qty: 15 },
-      { name: '日進斗金', qty: 15 },
-      { name: '錢進我家', qty: 15 },
-      { name: '招財進寶', qty: 15 },
-    ],
-    size27Gold: [
-      { name: '春', qty: 30 },
-      { name: '福', qty: 15 },
-      { name: '壽', qty: 15 },
-      { name: '招財進寶', qty: 30 },
-      { name: '日進斗金', qty: 10 },
-      { name: '錢進我家', qty: 10 },
-      { name: '日日見財', qty: 10 },
-    ],
-    size30Gold: [
-      { name: '春', qty: 10 },
-      { name: '福', qty: 10 },
-      { name: '壽', qty: 15 },
-      { name: '日進斗金', qty: 15 },
-      { name: '招財進寶', qty: 10 },
-      { name: '日日進財', qty: 10 },
-      { name: '錢進我家', qty: 10 },
-    ],
-    size30GoldBlack: [
-      { name: '春', qty: 35 },
-      { name: '福', qty: 15 },
-      { name: '壽', qty: 20 },
-      { name: '招財進寶', qty: 20 },
-      { name: '日日見財', qty: 15 },
-      { name: '錢進我家', qty: 5 },
-      { name: '日進斗金', qty: 5 },
-    ],
-    size36Gold: [
-      { name: '春', qty: 5 },
-      { name: '福', qty: 5 },
-      { name: '壽', qty: 10 },
-      { name: '招財進寶', qty: 5 },
-      { name: '錢進我家', qty: 4 },
-      { name: '日日見財', qty: 4 },
-      { name: '日進斗金', qty: 4 },
-    ],
-    size36Black: [
-      { name: '春', qty: 8 },
-      { name: '福', qty: 4 },
-      { name: '壽', qty: 4 },
-      { name: '招財進寶', qty: 5 },
-      { name: '錢進我家', qty: 5 },
-      { name: '日日見財', qty: 5 },
-      { name: '日進斗金', qty: 5 },
-    ],
-    twoWord: [
-      { name: '福星高照', qty: 1 },
-      { name: '龍飛鳳舞', qty: 2 },
-      { name: '百福千祥', qty: 2 },
-      { name: '迎春接福', qty: 1 },
-    ],
-  };
-
-  const [inventory, setInventory] = useState(initialInventory);
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const categories = [
-    { key: 'fourWord', title: '四字春聯', icon: '🏮' },
-    { key: 'long', title: '長春聯', icon: '📜' },
-    { key: 'size27Black', title: '27×27 黑', icon: '⬛' },
-    { key: 'size27Gold', title: '27×27 金', icon: '🟨' },
-    { key: 'size30Gold', title: '30×30 金', icon: '🟡' },
-    { key: 'size30GoldBlack', title: '30×30 金黑', icon: '🔶' },
-    { key: 'size36Gold', title: '36×36 金', icon: '💛' },
-    { key: 'size36Black', title: '36×36 黑', icon: '⚫' },
-    { key: 'twoWord', title: '二字春聯', icon: '🎊' },
-  ];
-
-  const updateQuantity = (category, index, change) => {
-    setInventory(prev => ({
-      ...prev,
-      [category]: prev[category].map((item, i) => 
-        i === index ? { ...item, qty: Math.max(0, item.qty + change) } : item
-      )
-    }));
-  };
-
-  const getTotalByCategory = (category) => {
-    return inventory[category].reduce((sum, item) => sum + item.qty, 0);
-  };
-
-  const getGrandTotal = () => {
-    return Object.keys(inventory).reduce((sum, cat) => sum + getTotalByCategory(cat), 0);
-  };
-
-  const getLowStockItems = () => {
-    const lowStock = [];
-    Object.keys(inventory).forEach(cat => {
-      inventory[cat].forEach(item => {
-        if (item.qty <= 5) {
-          lowStock.push({ ...item, category: categories.find(c => c.key === cat)?.title });
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>春聯庫存統計系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-      });
-    });
-    return lowStock;
-  };
 
-  const filteredCategories = categories.filter(cat => {
-    if (!searchTerm) return true;
-    return inventory[cat.key].some(item => 
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (item.color && item.color.includes(searchTerm))
-    );
-  });
+        body {
+            font-family: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #fef5e7 0%, #fdebd0 50%, #fadbd8 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
 
-  const lowStockItems = getLowStockItems();
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-yellow-50 to-orange-50 p-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="bg-red-600 text-white rounded-lg shadow-xl p-6 mb-6">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-3">
-              <Package size={36} />
-              <div>
-                <h1 className="text-3xl font-bold">春聯庫存統計系統</h1>
-                <p className="text-red-100 text-sm">賣家庫存管理工具</p>
-              </div>
-            </div>
-            <div className="bg-white text-red-600 px-6 py-3 rounded-lg shadow-lg">
-              <div className="text-sm text-red-400">總庫存</div>
-              <div className="text-3xl font-bold">{getGrandTotal()}</div>
-            </div>
-          </div>
-        </div>
+        .header {
+            background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(220, 38, 38, 0.3);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
 
-        {/* Search and Low Stock Alert */}
-        <div className="grid md:grid-cols-2 gap-4 mb-6">
-          <div className="bg-white rounded-lg shadow-md p-4">
-            <input
-              type="text"
-              placeholder="搜尋商品名稱或顏色..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-red-400"
-            />
-          </div>
-          
-          {lowStockItems.length > 0 && (
-            <div className="bg-orange-50 border-2 border-orange-300 rounded-lg shadow-md p-4">
-              <div className="flex items-center gap-2 text-orange-700 font-semibold mb-2">
-                <AlertCircle size={20} />
-                低庫存警告 ({lowStockItems.length} 項)
-              </div>
-              <div className="text-sm text-orange-600">
-                {lowStockItems.slice(0, 3).map((item, i) => (
-                  <div key={i}>{item.name} {item.color && `(${item.color})`}: {item.qty}個</div>
-                ))}
-                {lowStockItems.length > 3 && <div>...還有 {lowStockItems.length - 3} 項</div>}
-              </div>
-            </div>
-          )}
-        </div>
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
 
-        {/* Inventory Grid */}
-        <div className="grid gap-6">
-          {filteredCategories.map(cat => (
-            <div key={cat.key} className="bg-white rounded-lg shadow-lg overflow-hidden">
-              <div className="bg-gradient-to-r from-red-500 to-orange-500 text-white px-6 py-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{cat.icon}</span>
-                    <h2 className="text-xl font-bold">{cat.title}</h2>
-                  </div>
-                  <div className="bg-white/20 px-4 py-1 rounded-full text-sm font-semibold">
-                    小計: {getTotalByCategory(cat.key)}
-                  </div>
+        .header-icon {
+            font-size: 48px;
+        }
+
+        .header-text h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .header-text p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .total-box {
+            background: white;
+            color: #dc2626;
+            padding: 20px 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .total-label {
+            font-size: 14px;
+            color: #f87171;
+            margin-bottom: 5px;
+        }
+
+        .total-value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .search-alert-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .search-alert-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .alert-box {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .alert-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .alert-content {
+            font-size: 14px;
+            color: #78350f;
+        }
+
+        .alert-item {
+            margin-bottom: 5px;
+        }
+
+        .category-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .category-header {
+            background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .category-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .category-icon {
+            font-size: 28px;
+        }
+
+        .category-total {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .category-content {
+            padding: 30px;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .item-card:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .item-card.low-stock {
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .item-color {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .low-stock-icon {
+            color: #f59e0b;
+            font-size: 20px;
+        }
+
+        .item-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .control-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-minus {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        }
+
+        .btn-minus:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-plus {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .btn-plus:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .item-quantity {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1f2937;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #dc2626;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 標題區 -->
+        <div class="header">
+            <div class="header-left">
+                <div class="header-icon">📦</div>
+                <div class="header-text">
+                    <h1>春聯庫存統計系統</h1>
+                    <p>賣家庫存管理工具</p>
                 </div>
-              </div>
-              
-              <div className="p-6">
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {inventory[cat.key]
-                    .filter(item => 
-                      !searchTerm || 
-                      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                      (item.color && item.color.includes(searchTerm))
-                    )
-                    .map((item, index) => (
-                    <div 
-                      key={index} 
-                      className={`border-2 rounded-lg p-4 transition-all hover:shadow-md ${
-                        item.qty <= 5 ? 'border-orange-300 bg-orange-50' : 'border-gray-200'
-                      }`}
-                    >
-                      <div className="flex justify-between items-start mb-3">
-                        <div>
-                          <div className="font-bold text-gray-800">{item.name}</div>
-                          {item.color && (
-                            <div className="text-xs text-gray-500 mt-1">顏色: {item.color}</div>
-                          )}
-                        </div>
-                        {item.qty <= 5 && (
-                          <TrendingDown size={16} className="text-orange-500" />
-                        )}
-                      </div>
-                      
-                      <div className="flex items-center justify-between gap-2">
-                        <button
-                          onClick={() => updateQuantity(cat.key, index, -1)}
-                          className="bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full font-bold transition-colors"
-                        >
-                          -
-                        </button>
-                        <div className="text-2xl font-bold text-gray-800 min-w-[60px] text-center">
-                          {item.qty}
-                        </div>
-                        <button
-                          onClick={() => updateQuantity(cat.key, index, 1)}
-                          className="bg-green-500 hover:bg-green-600 text-white w-8 h-8 rounded-full font-bold transition-colors"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
-          ))}
+            <div class="total-box">
+                <div class="total-label">總庫存</div>
+                <div class="total-value" id="grandTotal">0</div>
+            </div>
         </div>
 
-        {/* Footer */}
-        <div className="mt-8 text-center text-gray-600 text-sm">
-          <p>💰 春節大吉 財源廣進 💰</p>
+        <!-- 搜尋與警告區 -->
+        <div class="search-alert-container">
+            <div class="search-box">
+                <input type="text" 
+                       class="search-input" 
+                       id="searchInput" 
+                       placeholder="🔍 搜尋商品名稱或顏色...">
+            </div>
+            <div class="alert-box" id="alertBox">
+                <div class="alert-title">
+                    <span>⚠️</span>
+                    <span>低庫存警告 (<span id="lowStockCount">0</span> 項)</span>
+                </div>
+                <div class="alert-content" id="alertContent"></div>
+            </div>
         </div>
-      </div>
+
+        <!-- 庫存分類區 -->
+        <div id="categoriesContainer"></div>
+
+        <!-- 底部 -->
+        <div class="footer">
+            💰 春節大吉 財源廣進 💰
+        </div>
     </div>
-  );
-}
+
+    <script>
+        const initialInventory = {
+            fourWord: [
+                { name: '大家恭喜', color: '黑', qty: 26 },
+                { name: '開工大吉', color: '黑', qty: 35 },
+                { name: '開市大吉', color: '黑', qty: 7 },
+                { name: '恭賀新禧', color: '黑', qty: 11 },
+                { name: '開市大吉', color: '金', qty: 11 },
+                { name: '開空大吉', color: '金', qty: 12 },
+                { name: '大家恭喜', color: '金', qty: 41 },
+                { name: '恭賀新禧', color: '金', qty: 17 },
+                { name: '開工大吉', color: '黑金', qty: 2 },
+                { name: '開市大吉', color: '黑金', qty: 14 },
+                { name: '大家恭喜', color: '黑金', qty: 15 },
+            ],
+            long: [
+                { name: '小金', qty: 27 },
+                { name: '小黑', qty: 25 },
+                { name: '小黑金', qty: 1 },
+                { name: '大金', qty: 10 },
+                { name: '大黑金', qty: 14 },
+                { name: '大黑', qty: 12 },
+            ],
+            size27Black: [
+                { name: '春', qty: 20 },
+                { name: '福', qty: 10 },
+                { name: '壽', qty: 25 },
+                { name: '日日見財', qty: 15 },
+                { name: '日進斗金', qty: 15 },
+                { name: '錢進我家', qty: 15 },
+                { name: '招財進寶', qty: 15 },
+            ],
+            size27Gold: [
+                { name: '春', qty: 30 },
+                { name: '福', qty: 15 },
+                { name: '壽', qty: 15 },
+                { name: '招財進寶', qty: 30 },
+                { name: '日進斗金', qty: 10 },
+                { name: '錢進我家', qty: 10 },
+                { name: '日日見財', qty: 10 },
+            ],
+            size30Gold: [
+                { name: '春', qty: 10 },
+                { name: '福', qty: 10 },
+                { name: '壽', qty: 15 },
+                { name: '日進斗金', qty: 15 },
+                { name: '招財進寶', qty: 10 },
+                { name: '日日進財', qty: 10 },
+                { name: '錢進我家', qty: 10 },
+            ],
+            size30GoldBlack: [
+                { name: '春', qty: 35 },
+                { name: '福', qty: 15 },
+                { name: '壽', qty: 20 },
+                { name: '招財進寶', qty: 20 },
+                { name: '日日見財', qty: 15 },
+                { name: '錢進我家', qty: 5 },
+                { name: '日進斗金', qty: 5 },
+            ],
+            size36Gold: [
+                { name: '春', qty: 5 },
+                { name: '福', qty: 5 },
+                { name: '壽', qty: 10 },
+                { name: '招財進寶', qty: 5 },
+                { name: '錢進我家', qty: 4 },
+                { name: '日日見財', qty: 4 },
+                { name: '日進斗金', qty: 4 },
+            ],
+            size36Black: [
+                { name: '春', qty: 8 },
+                { name: '福', qty: 4 },
+                { name: '壽', qty: 4 },
+                { name: '招財進寶', qty: 5 },
+                { name: '錢進我家', qty: 5 },
+                { name: '日日見財', qty: 5 },
+                { name: '日進斗金', qty: 5 },
+            ],
+            twoWord: [
+                { name: '福星高照', qty: 1 },
+                { name: '龍飛鳳舞', qty: 2 },
+                { name: '百福千祥', qty: 2 },
+                { name: '迎春接福', qty: 1 },
+            ],
+        };
+
+        const categories = [
+            { key: 'fourWord', title: '四字春聯', icon: '🏮' },
+            { key: 'long', title: '長春聯', icon: '📜' },
+            { key: 'size27Black', title: '27×27 黑', icon: '⬛' },
+            { key: 'size27Gold', title: '27×27 金', icon: '🟨' },
+            { key: 'size30Gold', title: '30×30 金', icon: '🟡' },
+            { key: 'size30GoldBlack', title: '30×30 金黑', icon: '🔶' },
+            { key: 'size36Gold', title: '36×36 金', icon: '💛' },
+            { key: 'size36Black', title: '36×36 黑', icon: '⚫' },
+            { key: 'twoWord', title: '二字春聯', icon: '🎊' },
+        ];
+
+        let inventory = JSON.parse(JSON.stringify(initialInventory));
+        let searchTerm = '';
+
+        function updateQuantity(category, index, change) {
+            inventory[category][index].qty = Math.max(0, inventory[category][index].qty + change);
+            render();
+        }
+
+        function getTotalByCategory(category) {
+            return inventory[category].reduce((sum, item) => sum + item.qty, 0);
+        }
+
+        function getGrandTotal() {
+            return Object.keys(inventory).reduce((sum, cat) => sum + getTotalByCategory(cat), 0);
+        }
+
+        function getLowStockItems() {
+            const lowStock = [];
+            Object.keys(inventory).forEach(cat => {
+                inventory[cat].forEach(item => {
+                    if (item.qty <= 5) {
+                        const categoryInfo = categories.find(c => c.key === cat);
+                        lowStock.push({ 
+                            ...item, 
+                            category: categoryInfo ? categoryInfo.title : cat 
+                        });
+                    }
+                });
+            });
+            return lowStock;
+        }
+
+        function matchesSearch(item) {
+            if (!searchTerm) return true;
+            const search = searchTerm.toLowerCase();
+            return item.name.toLowerCase().includes(search) || 
+                   (item.color && item.color.includes(searchTerm));
+        }
+
+        function render() {
+            const grandTotal = getGrandTotal();
+            document.getElementById('grandTotal').textContent = grandTotal;
+
+            const lowStockItems = getLowStockItems();
+            const alertBox = document.getElementById('alertBox');
+            const alertContent = document.getElementById('alertContent');
+            const lowStockCount = document.getElementById('lowStockCount');
+
+            lowStockCount.textContent = lowStockItems.length;
+
+            if (lowStockItems.length > 0) {
+                alertBox.classList.remove('hidden');
+                const displayItems = lowStockItems.slice(0, 3);
+                alertContent.innerHTML = displayItems.map(item => 
+                    `<div class="alert-item">${item.name} ${item.color ? `(${item.color})` : ''}: ${item.qty}個</div>`
+                ).join('') + (lowStockItems.length > 3 ? 
+                    `<div class="alert-item">...還有 ${lowStockItems.length - 3} 項</div>` : '');
+            } else {
+                alertBox.classList.add('hidden');
+            }
+
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = '';
+
+            categories.forEach(cat => {
+                const items = inventory[cat.key];
+                const filteredItems = items.filter(matchesSearch);
+                
+                if (filteredItems.length === 0 && searchTerm) return;
+
+                const section = document.createElement('div');
+                section.className = 'category-section';
+
+                const categoryTotal = getTotalByCategory(cat.key);
+
+                section.innerHTML = `
+                    <div class="category-header">
+                        <div class="category-title">
+                            <span class="category-icon">${cat.icon}</span>
+                            <span>${cat.title}</span>
+                        </div>
+                        <div class="category-total">小計: ${categoryTotal}</div>
+                    </div>
+                    <div class="category-content">
+                        <div class="items-grid" id="${cat.key}-grid"></div>
+                    </div>
+                `;
+
+                container.appendChild(section);
+
+                const grid = document.getElementById(`${cat.key}-grid`);
+                filteredItems.forEach((item, index) => {
+                    const originalIndex = items.indexOf(item);
+                    const isLowStock = item.qty <= 5;
+
+                    const card = document.createElement('div');
+                    card.className = `item-card ${isLowStock ? 'low-stock' : ''}`;
+                    card.innerHTML = `
+                        <div class="item-header">
+                            <div class="item-info">
+                                <div class="item-name">${item.name}</div>
+                                ${item.color ? `<div class="item-color">顏色: ${item.color}</div>` : ''}
+                            </div>
+                            ${isLowStock ? '<div class="low-stock-icon">📉</div>' : ''}
+                        </div>
+                        <div class="item-controls">
+                            <button class="control-btn btn-minus" onclick="updateQuantity('${cat.key}', ${originalIndex}, -1)">−</button>
+                            <div class="item-quantity">${item.qty}</div>
+                            <button class="control-btn btn-plus" onclick="updateQuantity('${cat.key}', ${originalIndex}, 1)">+</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            });
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            render();
+        });
+
+        render();
+    </script>
+</body>
+</html>
