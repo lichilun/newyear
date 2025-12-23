@@ -1,0 +1,266 @@
+import React, { useState, useEffect } from 'react';
+import { Package, TrendingDown, AlertCircle } from 'lucide-react';
+
+export default function ChunlianInventory() {
+  const initialInventory = {
+    fourWord: [
+      { name: '大家恭喜', color: '黑', qty: 26 },
+      { name: '開工大吉', color: '黑', qty: 35 },
+      { name: '開市大吉', color: '黑', qty: 7 },
+      { name: '恭賀新禧', color: '黑', qty: 11 },
+      { name: '開市大吉', color: '金', qty: 11 },
+      { name: '開空大吉', color: '金', qty: 12 },
+      { name: '大家恭喜', color: '金', qty: 41 },
+      { name: '恭賀新禧', color: '金', qty: 17 },
+      { name: '開工大吉', color: '黑金', qty: 2 },
+      { name: '開市大吉', color: '黑金', qty: 14 },
+      { name: '大家恭喜', color: '黑金', qty: 15 },
+    ],
+    long: [
+      { name: '小金', qty: 27 },
+      { name: '小黑', qty: 25 },
+      { name: '小黑金', qty: 1 },
+      { name: '大金', qty: 10 },
+      { name: '大黑金', qty: 14 },
+      { name: '大黑', qty: 12 },
+    ],
+    size27Black: [
+      { name: '春', qty: 20 },
+      { name: '福', qty: 10 },
+      { name: '壽', qty: 25 },
+      { name: '日日見財', qty: 15 },
+      { name: '日進斗金', qty: 15 },
+      { name: '錢進我家', qty: 15 },
+      { name: '招財進寶', qty: 15 },
+    ],
+    size27Gold: [
+      { name: '春', qty: 30 },
+      { name: '福', qty: 15 },
+      { name: '壽', qty: 15 },
+      { name: '招財進寶', qty: 30 },
+      { name: '日進斗金', qty: 10 },
+      { name: '錢進我家', qty: 10 },
+      { name: '日日見財', qty: 10 },
+    ],
+    size30Gold: [
+      { name: '春', qty: 10 },
+      { name: '福', qty: 10 },
+      { name: '壽', qty: 15 },
+      { name: '日進斗金', qty: 15 },
+      { name: '招財進寶', qty: 10 },
+      { name: '日日進財', qty: 10 },
+      { name: '錢進我家', qty: 10 },
+    ],
+    size30GoldBlack: [
+      { name: '春', qty: 35 },
+      { name: '福', qty: 15 },
+      { name: '壽', qty: 20 },
+      { name: '招財進寶', qty: 20 },
+      { name: '日日見財', qty: 15 },
+      { name: '錢進我家', qty: 5 },
+      { name: '日進斗金', qty: 5 },
+    ],
+    size36Gold: [
+      { name: '春', qty: 5 },
+      { name: '福', qty: 5 },
+      { name: '壽', qty: 10 },
+      { name: '招財進寶', qty: 5 },
+      { name: '錢進我家', qty: 4 },
+      { name: '日日見財', qty: 4 },
+      { name: '日進斗金', qty: 4 },
+    ],
+    size36Black: [
+      { name: '春', qty: 8 },
+      { name: '福', qty: 4 },
+      { name: '壽', qty: 4 },
+      { name: '招財進寶', qty: 5 },
+      { name: '錢進我家', qty: 5 },
+      { name: '日日見財', qty: 5 },
+      { name: '日進斗金', qty: 5 },
+    ],
+    twoWord: [
+      { name: '福星高照', qty: 1 },
+      { name: '龍飛鳳舞', qty: 2 },
+      { name: '百福千祥', qty: 2 },
+      { name: '迎春接福', qty: 1 },
+    ],
+  };
+
+  const [inventory, setInventory] = useState(initialInventory);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const categories = [
+    { key: 'fourWord', title: '四字春聯', icon: '🏮' },
+    { key: 'long', title: '長春聯', icon: '📜' },
+    { key: 'size27Black', title: '27×27 黑', icon: '⬛' },
+    { key: 'size27Gold', title: '27×27 金', icon: '🟨' },
+    { key: 'size30Gold', title: '30×30 金', icon: '🟡' },
+    { key: 'size30GoldBlack', title: '30×30 金黑', icon: '🔶' },
+    { key: 'size36Gold', title: '36×36 金', icon: '💛' },
+    { key: 'size36Black', title: '36×36 黑', icon: '⚫' },
+    { key: 'twoWord', title: '二字春聯', icon: '🎊' },
+  ];
+
+  const updateQuantity = (category, index, change) => {
+    setInventory(prev => ({
+      ...prev,
+      [category]: prev[category].map((item, i) => 
+        i === index ? { ...item, qty: Math.max(0, item.qty + change) } : item
+      )
+    }));
+  };
+
+  const getTotalByCategory = (category) => {
+    return inventory[category].reduce((sum, item) => sum + item.qty, 0);
+  };
+
+  const getGrandTotal = () => {
+    return Object.keys(inventory).reduce((sum, cat) => sum + getTotalByCategory(cat), 0);
+  };
+
+  const getLowStockItems = () => {
+    const lowStock = [];
+    Object.keys(inventory).forEach(cat => {
+      inventory[cat].forEach(item => {
+        if (item.qty <= 5) {
+          lowStock.push({ ...item, category: categories.find(c => c.key === cat)?.title });
+        }
+      });
+    });
+    return lowStock;
+  };
+
+  const filteredCategories = categories.filter(cat => {
+    if (!searchTerm) return true;
+    return inventory[cat.key].some(item => 
+      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (item.color && item.color.includes(searchTerm))
+    );
+  });
+
+  const lowStockItems = getLowStockItems();
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-red-50 via-yellow-50 to-orange-50 p-4">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="bg-red-600 text-white rounded-lg shadow-xl p-6 mb-6">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <Package size={36} />
+              <div>
+                <h1 className="text-3xl font-bold">春聯庫存統計系統</h1>
+                <p className="text-red-100 text-sm">賣家庫存管理工具</p>
+              </div>
+            </div>
+            <div className="bg-white text-red-600 px-6 py-3 rounded-lg shadow-lg">
+              <div className="text-sm text-red-400">總庫存</div>
+              <div className="text-3xl font-bold">{getGrandTotal()}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Search and Low Stock Alert */}
+        <div className="grid md:grid-cols-2 gap-4 mb-6">
+          <div className="bg-white rounded-lg shadow-md p-4">
+            <input
+              type="text"
+              placeholder="搜尋商品名稱或顏色..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-red-400"
+            />
+          </div>
+          
+          {lowStockItems.length > 0 && (
+            <div className="bg-orange-50 border-2 border-orange-300 rounded-lg shadow-md p-4">
+              <div className="flex items-center gap-2 text-orange-700 font-semibold mb-2">
+                <AlertCircle size={20} />
+                低庫存警告 ({lowStockItems.length} 項)
+              </div>
+              <div className="text-sm text-orange-600">
+                {lowStockItems.slice(0, 3).map((item, i) => (
+                  <div key={i}>{item.name} {item.color && `(${item.color})`}: {item.qty}個</div>
+                ))}
+                {lowStockItems.length > 3 && <div>...還有 {lowStockItems.length - 3} 項</div>}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Inventory Grid */}
+        <div className="grid gap-6">
+          {filteredCategories.map(cat => (
+            <div key={cat.key} className="bg-white rounded-lg shadow-lg overflow-hidden">
+              <div className="bg-gradient-to-r from-red-500 to-orange-500 text-white px-6 py-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{cat.icon}</span>
+                    <h2 className="text-xl font-bold">{cat.title}</h2>
+                  </div>
+                  <div className="bg-white/20 px-4 py-1 rounded-full text-sm font-semibold">
+                    小計: {getTotalByCategory(cat.key)}
+                  </div>
+                </div>
+              </div>
+              
+              <div className="p-6">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {inventory[cat.key]
+                    .filter(item => 
+                      !searchTerm || 
+                      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                      (item.color && item.color.includes(searchTerm))
+                    )
+                    .map((item, index) => (
+                    <div 
+                      key={index} 
+                      className={`border-2 rounded-lg p-4 transition-all hover:shadow-md ${
+                        item.qty <= 5 ? 'border-orange-300 bg-orange-50' : 'border-gray-200'
+                      }`}
+                    >
+                      <div className="flex justify-between items-start mb-3">
+                        <div>
+                          <div className="font-bold text-gray-800">{item.name}</div>
+                          {item.color && (
+                            <div className="text-xs text-gray-500 mt-1">顏色: {item.color}</div>
+                          )}
+                        </div>
+                        {item.qty <= 5 && (
+                          <TrendingDown size={16} className="text-orange-500" />
+                        )}
+                      </div>
+                      
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          onClick={() => updateQuantity(cat.key, index, -1)}
+                          className="bg-red-500 hover:bg-red-600 text-white w-8 h-8 rounded-full font-bold transition-colors"
+                        >
+                          -
+                        </button>
+                        <div className="text-2xl font-bold text-gray-800 min-w-[60px] text-center">
+                          {item.qty}
+                        </div>
+                        <button
+                          onClick={() => updateQuantity(cat.key, index, 1)}
+                          className="bg-green-500 hover:bg-green-600 text-white w-8 h-8 rounded-full font-bold transition-colors"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Footer */}
+        <div className="mt-8 text-center text-gray-600 text-sm">
+          <p>💰 春節大吉 財源廣進 💰</p>
+        </div>
+      </div>
+    </div>
+  );
+}
